@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Page Title</title>
+  </head>
+  <style>
+    input{
+        width: 70px;
+    }
+  </style>
+  <body>
+    <div>
+      <input id="name" placeholder="이름">
+      <input id="age" type="number" placeholder="나이">
+      <input id="major" placeholder="전공">
+      <button id="btn-create">추가</button>
+
+      <h3>수정</h3>
+      <input id="update-id" type="number" placeholder="수정할 ID">
+      <input id="update-name" placeholder="새 이름">
+      <button id="btn-update">수정</button>
+
+      <h3>삭제</h3>
+      <input id="delete-id" type="number" placeholder="삭제할 ID">
+      <button id="btn-delete">삭제</button>
+    </div>
+    <br>
+    <div>
+      <button onclick="getList" id="btn-read">조회</button>
+      <ul id="list"></ul>
+    </div>
+  </body>
+</html>
+<script>
+    const BASE = "http://localhost:3001/students";
+    const list = document.getElementById("list");
+
+    // 조회 (GET)
+    document.getElementById("btn-read").addEventListener("click", () => {
+      fetch(BASE)
+        .then(res => res.json())
+        .then(data => {
+          list.innerHTML = "";
+          data.forEach(st => {
+            const li = document.createElement("li");
+            li.textContent = `${st.id}. ${st.name} (${st.age}세, ${st.major})`;
+            list.appendChild(li);
+          });
+        });
+    });
+
+    document.getElementById("btn-create").addEventListener("click", () => {
+      const name = document.getElementById("name").value;
+      const age = document.getElementById("age").value;
+      const major = document.getElementById("major").value;
+
+      fetch(BASE, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, age, major })
+      })
+      .then(res => res.json())
+      .then(data => alert("추가됨: " + JSON.stringify(data)));
+    });
+
+    document.getElementById("btn-update").addEventListener("click", () => {
+      const id = document.getElementById("update-id").value;
+      const name = document.getElementById("update-name").value;
+
+      fetch(`${BASE}/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      })
+      .then(res => res.json())
+      .then(data => alert("수정됨: " + JSON.stringify(data)));
+    });
+
+    document.getElementById("btn-delete").addEventListener("click", () => {
+      const id = document.getElementById("delete-id").value;
+
+      fetch(`${BASE}/${id}`, { method: "DELETE" })
+        .then(() => alert("삭제됨 (id=" + id + ")"));
+    });
+  </script>
