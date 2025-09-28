@@ -32,10 +32,9 @@
   </body>
 </html>
 <script>
-    const BASE = "http://localhost:3001/students";
+    const BASE = "./data.json";
     const list = document.getElementById("list");
 
-    // 조회 (GET)
     document.getElementById("btn-read").addEventListener("click", () => {
       fetch(BASE)
         .then(res => res.json())
